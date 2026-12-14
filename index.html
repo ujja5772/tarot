@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달빛 타로</title>
+<meta name="claude:search" content="메이저 아르카나 22장으로 보는 타로 운세 웹앱입니다. 분야와 한 장 또는 세 장 스프레드를 고르고 고민을 적은 뒤 카드를 직접 뽑으면 운세 날씨와 점수, 흐름 읽기, 숨은 카드, 행운의 색과 숫자로 종합 운세를 풀어 줍니다. 깊은 자두빛 밤하늘에 금빛 카드가 놓인 신비로운 분위기의 점술 사이트입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0f22;--panel:#2a1630;--line:#5b3a5f;--ink:#f6ead9;--dim:#cbb5bf;--gold:#e8c78b;--rose:#ff9a86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Gowun Batang",serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:radial-gradient(circle at 75% 40%,#3d1f43 0,transparent 60%),var(--bg);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff8 50%,transparent),radial-gradient(1px 1px at 60% 15%,#fff7 50%,transparent),radial-gradient(1.5px 1.5px at 85% 70%,#fff6 50%,transparent),radial-gradient(1px 1px at 40% 80%,#fff5 50%,transparent),radial-gradient(1px 1px at 10% 75%,#fff6 50%,transparent);pointer-events:none}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:34px;position:relative}
+.top h1{font-family:Cinzel,"Gowun Batang",serif;font-size:clamp(34px,6vw,52px);color:var(--gold)}
+.top h1 small{display:block;font-family:"Gowun Batang",serif;font-size:.42em;color:var(--ink);margin-top:10px;font-weight:400}
+.top p{color:var(--dim);margin:14px 0 0;max-width:34em}
+.fan{height:230px;position:relative}
+.fan .card{position:absolute;left:50%;bottom:0;width:118px;transform-origin:50% 120%}
+.fan .card:nth-child(1){transform:translateX(-50%) rotate(-24deg)}
+.fan .card:nth-child(2){transform:translateX(-50%) rotate(-8deg)}
+.fan .card:nth-child(3){transform:translateX(-50%) rotate(8deg)}
+.fan .card:nth-child(4){transform:translateX(-50%) rotate(24deg)}
+.fan.mix .card{animation:mix .9s ease-in-out}
+.fan.mix .card:nth-child(odd){animation-direction:reverse}
+@keyframes mix{50%{transform:translateX(-50%) rotate(0) translateY(-18px)}}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}.fan{height:170px}.fan .card{width:88px}}
+/* 카드 공통 */
+.card{aspect-ratio:2/3;border-radius:10px;position:relative}
+.back{background-color:#2c1433;background-image:var(--backimg,radial-gradient(circle at 50% 50%,transparent 26%,#e8c78b22 27%,transparent 29%),repeating-linear-gradient(45deg,#e8c78b14 0 2px,transparent 2px 12px),repeating-linear-gradient(-45deg,#e8c78b14 0 2px,transparent 2px 12px));background-size:cover;background-position:center;border:2px solid var(--gold);box-shadow:inset 0 0 0 4px #2c1433,inset 0 0 0 5px #e8c78b88,0 8px 20px #0008;display:grid;place-items:center;color:var(--gold);font-size:28px}
+.back.img{font-size:0;box-shadow:0 8px 20px #0008}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Moonlight Tarot<small>달빛 타로 · 메이저 아르카나 22장</small></h1>
+      <p>마음에 걸리는 일을 떠올리고 카드를 직접 뽑아 보세요. 지나온 흐름과 지금, 그리고 다가올 운을 하나의 이야기로 읽어 드려요.</p>
+    </div>
+    <div class="fan" id="fan" aria-hidden="true">
+      <div class="card back">☾</div><div class="card back">☾</div><div class="card back">☾</div><div class="card back">☾</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:26px 0}
+.panel h2{font-size:24px;color:var(--gold);margin-bottom:16px}
+.row{margin-bottom:18px}
+.lab{display:block;font-size:15px;color:var(--dim);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#1d0f22;border-radius:999px;padding:9px 16px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--gold);color:#2a1630;border-color:var(--gold);font-weight:700}
+textarea{width:100%;background:#1d0f22;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;resize:vertical;min-height:70px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--dim)}
+.check input{width:20px;height:20px;accent-color:var(--gold)}
+.go{background:var(--gold);color:#2a1630;border:0;border-radius:12px;padding:14px 28px;font-size:18px;font-weight:700;min-height:52px}
+.go:hover{filter:brightness(1.08)}
+.ghost{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:12px;padding:11px 18px;min-height:44px}
+.cnt{font-size:13px;color:var(--dim);text-align:right}
+</style>
+<main class="wrap">
+<section class="panel" id="setup">
+  <h2>무엇이 궁금한가요?</h2>
+  <div class="row"><span class="lab">분야</span><div class="chips" id="cats"></div></div>
+  <div class="row"><span class="lab">카드 장수</span>
+    <div class="chips" id="spreads">
+      <button class="chip" data-n="1" aria-pressed="true">한 장 · 오늘의 메시지</button>
+      <button class="chip" data-n="3" aria-pressed="false">세 장 · 과거 / 현재 / 미래</button>
+    </div>
+  </div>
+  <div class="row"><label class="lab" for="q">나의 고민 (선택)</label>
+    <textarea id="q" maxlength="80" placeholder="예: 이번 달에 이직을 준비해도 될까?"></textarea>
+    <div class="cnt"><span id="qn">0</span>/80</div>
+  </div>
+  <div class="row"><label class="check"><input type="checkbox" id="rev" checked> 역방향 카드도 나오게 하기</label></div>
+  <button class="go" id="shuffle">카드 섞기</button>
+</section>
+
+<style>
+#pick h2 small{font-size:16px;color:var(--dim);font-weight:400;margin-left:8px}
+.redo{margin:-6px 0 16px;padding:10px 14px;border-radius:10px;background:#1d0f22;border-left:3px solid var(--gold);color:var(--dim);font-size:15px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}
+.deck .card{border:2px solid var(--gold);transition:transform .25s,opacity .25s;animation:deal .5s backwards}
+.deck .card:hover{transform:translateY(-8px)}
+.deck .card.on{transform:translateY(-12px);opacity:.25;pointer-events:none}
+@keyframes deal{from{opacity:0;transform:translateY(-30px) rotate(-8deg)}}
+</style>
+<section class="panel" id="pick" hidden>
+  <h2>마음이 가는 카드를 고르세요<small id="pickinfo"></small></h2>
+  <p class="redo" id="redo" hidden>타로에서는 처음 뽑은 카드가 가장 정확하다고 해요. 다시 뽑아도 괜찮지만, 첫 카드가 건넨 말도 마음에 담아 두세요.</p>
+  <div class="deck" id="deck"></div>
+</section>
+
+<style>
+.slots{display:flex;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap;margin-bottom:22px}
+.slot{width:clamp(130px,26vw,200px);text-align:center}
+.slot .pos{font-size:15px;color:var(--dim);margin-bottom:8px}
+.flip{perspective:900px}
+.inner{position:relative;aspect-ratio:2/3;transition:transform .8s;transform-style:preserve-3d}
+.flip.open .inner{transform:rotateY(180deg)}
+.inner>.card{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.inner>.face{transform:rotateY(180deg)}
+.face{background:#24112a;border:2px solid var(--gold);overflow:hidden;box-shadow:0 10px 24px #000a}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.face.rv>*{transform:rotate(180deg)}
+.art{height:100%;display:grid;grid-template-rows:auto 1fr auto;place-items:center;padding:10px;background:radial-gradient(circle at 50% 45%,#4a2550,#24112a 70%);box-shadow:inset 0 0 0 5px #24112a,inset 0 0 0 6px #e8c78b77}
+.art .rn{font-family:Cinzel,serif;color:var(--gold);font-size:15px}
+.art .gl{font-size:clamp(46px,9vw,72px);color:var(--gold);line-height:1;text-shadow:0 0 18px #e8c78b66}
+.art .en{font-family:Cinzel,serif;color:var(--ink);font-size:12px;text-align:center}
+.slot h3{font-size:20px;margin-top:12px}
+.dir{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin-top:6px;border:1px solid var(--line)}
+.dir.r{color:var(--rose);border-color:var(--rose)}
+.note{font-size:13px;color:var(--dim);text-align:center;margin:-8px 0 18px}
+.read{border-top:1px solid var(--line);padding-top:20px}
+.sum{background:#1d0f22;border:1px solid var(--gold);border-radius:16px;padding:22px;box-shadow:0 0 40px #e8c78b22}
+.sumtop{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.lab2{font-size:14px;color:var(--dim)}
+.wx{font-size:clamp(30px,6vw,42px);color:var(--gold);line-height:1.1;margin-top:4px}
+.wxs{margin:6px 0 0;color:var(--dim);font-size:15px}
+.score{font-family:Cinzel,serif;color:var(--gold);white-space:nowrap}
+.score b{font-size:clamp(46px,9vw,64px);line-height:1}
+.score span{font-family:"Gowun Batang",serif;font-size:18px;margin-left:4px}
+.bar{height:10px;border-radius:99px;background:#3a2140;margin:14px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b98ad0,var(--gold));border-radius:99px;transition:width 1.2s ease-out}
+.bar i.go{width:var(--w)}
+.sum h4{font-size:18px;color:var(--gold);margin:18px 0 6px}
+.sum p{margin:6px 0}
+.qline{font-size:15px;color:var(--dim)}
+.hid{display:grid;grid-template-columns:78px minmax(0,1fr);gap:16px;align-items:center;margin-top:18px;padding:14px;border-radius:12px;background:#2a1630}
+.mini .card{width:78px}
+.mini .art .gl{font-size:30px}.mini .art .rn{font-size:11px}.mini .art .en{display:none}
+h5{margin:0 0 4px;font-size:17px;color:var(--gold)}
+.hid p,.combo p{font-size:15.5px}
+.combo{margin-top:12px;padding:14px;border-radius:12px;background:#2a1630;border-left:3px solid var(--rose)}
+.combo h5{color:var(--rose)}
+.warn{margin-top:12px;padding:14px;border-radius:12px;background:#2a1630;border-left:3px solid var(--rose)}
+.warn h5{color:var(--rose)}
+.warn p{font-size:15.5px}
+.wn{font-size:15px;color:var(--rose)}
+.lucky{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.lucky div{background:#2a1630;border-radius:12px;padding:10px;text-align:center}
+.lucky span{display:block;font-size:13px;color:var(--dim)}
+.lucky b{font-size:18px;color:var(--ink)}
+.adv{margin-top:16px!important;padding-top:14px;border-top:1px dashed var(--line)}
+.adv b{color:var(--gold)}
+.dt{font-size:20px;color:var(--gold);margin:28px 0 12px}
+.block{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #3a2140}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.kw span{font-size:13px;background:#1d0f22;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.block p{margin:6px 0}
+.pt{font-size:15px;color:var(--dim)}
+.pt b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.cd{opacity:0;transition:opacity .6s}
+.cd.show{opacity:1}
+</style>
+<section class="panel" id="result" hidden>
+  <h2>카드가 펼쳐졌어요</h2>
+  <div class="slots" id="slots"></div>
+  <p class="note" id="imgnote">지금 보이는 카드 그림은 임시 그림이에요. cards 폴더에 그림을 넣으면 자동으로 바뀌어요.</p>
+  <div class="read cd" id="read"></div>
+  <div class="acts cd" id="acts">
+        <button class="ghost" id="copy">해석 복사</button>
+    <button class="go" id="again">처음부터 다시</button>
+  </div>
+</section>
+</main>
+
+
+<script>
+{
+// [번호, 이름, 영문, 기호, 정방향 키워드, 역방향 키워드, 조언 정, 조언 역, 흐름 문구 정, 흐름 문구 역, 운 점수 정, 운 점수 역, 행운의 색, 오늘, 연애, 일·학업, 금전, 인간관계] (분야는 "정|역")
+const D=[
+[0, "바보", "The Fool", "✧", "새 출발,모험,순수함", "무모함,준비 부족,망설임", "새로운 시작 앞에 서 있어요. 완벽하게 준비되지 않아도 괜찮으니 가볍게 한 걸음 내디뎌 보세요.", "설렘이 큰 만큼 발밑을 한 번 더 살필 때예요. 서두르지 않아도 기회는 기다려 줘요.", "새로운 시작을 향한 설렘", "준비 없이 앞서 나간 마음", 4, 2, "노란색", "새로운 것 하나 시도하기|즉흥 결정 한 번 더 확인하기", "망설이던 연락 먼저 보내기|설렘만 믿고 서두르지 않기", "낯선 일에 손 들어 보기|시작 전에 준비물 점검하기", "소액으로 새 경험에 투자하기|충동구매 장바구니 비우기", "새로운 모임에 얼굴 비치기|말하기 전에 한 박자 쉬기"],
+[1, "마법사", "The Magician", "∞", "능력,실행력,기회", "잔꾀,허세,재능 낭비", "필요한 도구는 이미 다 갖고 있어요. 이제 손을 움직이기만 하면 결과가 따라와요.", "재능은 충분한데 방향이 살짝 흐트러져 있어요. 정말 원하는 게 무엇인지 먼저 정리해 보세요.", "원하는 것을 이뤄 낼 실행력", "방향을 잃고 흩어진 재능", 5, 2, "빨간색", "미뤄 둔 일 하나 끝내기|말보다 결과로 보여 주기", "내 매력을 솔직하게 드러내기|밀당 기술보다 진심 쓰기", "가진 기술로 바로 실행하기|과장된 약속 하지 않기", "재능으로 수익 만들 길 찾기|그럴듯한 투자 권유 의심하기", "대화의 주도권 잡기|계산적인 태도 내려놓기"],
+[2, "여사제", "The High Priestess", "☾", "직관,비밀,내면의 목소리", "무시한 직감,숨긴 감정,혼란", "답은 이미 마음속에 있어요. 조용한 시간을 가지면 직감이 길을 알려 줄 거예요.", "마음의 소리를 너무 오래 외면했어요. 남의 말보다 내 느낌을 먼저 믿어 보세요.", "조용히 쌓아 온 직감", "외면해 온 마음의 소리", 4, 2, "은색", "혼자 생각할 시간 만들기|쎄한 느낌 그냥 넘기지 않기", "말 아닌 행동의 신호 읽기|숨긴 감정 하나 꺼내 보기", "정보를 다 드러내지 않고 지켜보기|애매한 부분은 꼭 확인하기", "확실해질 때까지 결정 보류하기|숨은 비용 꼼꼼히 확인하기", "들은 비밀 지켜 주기|뒷말에 휘둘리지 않기"],
+[3, "여황제", "The Empress", "♀", "풍요,돌봄,창조", "과잉,의존,자기 돌봄 부족", "정성 들인 것들이 무르익는 시기예요. 나 자신도 충분히 아끼고 누리세요.", "남을 챙기느라 정작 나는 지쳐 있어요. 오늘은 나부터 돌봐 주세요.", "정성으로 키워 온 풍요", "남을 챙기느라 지친 마음", 5, 2, "초록색", "맛있는 것 먹고 푹 쉬기|남보다 나 먼저 챙기기", "다정한 표현 아끼지 않기|일방적인 헌신 멈추기", "꾸준히 해 온 일의 결실 확인하기|혼자 다 떠안지 않기", "작은 사치로 나에게 보상하기|기분 따라 쓰는 지출 줄이기", "고마운 사람에게 마음 전하기|기대기만 하는 관계와 거리 두기"],
+[4, "황제", "The Emperor", "♔", "안정,리더십,질서", "고집,통제,경직", "기준을 세우고 중심을 잡을 때예요. 차분한 계획이 든든한 결과로 이어져요.", "너무 꽉 쥐고 있으면 오히려 흔들려요. 조금 내려놓아도 괜찮아요.", "중심을 잡아 주는 단단한 기준", "너무 꽉 쥔 통제", 4, 2, "진홍색", "할 일 목록 정리하기|내 방식 강요하지 않기", "믿음직한 모습 보여 주기|상대를 통제하려 하지 않기", "주도적으로 방향 정하기|다른 의견도 들어 보기", "예산 세우고 지키기|융통성 없는 계획 손보기", "약속과 원칙 지키기|윗사람 노릇 줄이기"],
+[5, "교황", "The Hierophant", "✠", "전통,가르침,조언", "틀 깨기,고정관념,형식주의", "믿을 만한 사람의 조언이 큰 힘이 돼요. 검증된 방법을 따르면 안전해요.", "정해진 틀이 답답하게 느껴질 수 있어요. 나에게 맞는 방식을 찾아도 괜찮아요.", "믿을 만한 조언과 배움", "답답한 틀과 고정관념", 4, 3, "남색", "경험자에게 물어보기|습관적인 방식 하나 바꿔 보기", "서로의 가치관 확인하기|남들 기준에 맞추지 않기", "매뉴얼과 절차 따르기|비효율적인 관행 의심하기", "검증된 방법으로 관리하기|남 따라 하는 투자 멈추기", "멘토에게 연락하기|잔소리 같은 조언은 걸러 듣기"],
+[6, "연인", "The Lovers", "♡", "사랑,선택,조화", "엇갈림,망설임,불균형", "마음이 통하는 인연과 좋은 선택이 함께하는 때예요. 진심을 따르면 후회가 없어요.", "마음과 상황이 살짝 엇갈리고 있어요. 서두르지 말고 내 진짜 마음을 확인해 보세요.", "마음이 통하는 선택", "엇갈린 마음과 망설임", 5, 2, "분홍색", "마음 가는 쪽 선택하기|애매한 태도 정리하기", "솔직하게 마음 고백하기|엇갈린 기대 맞춰 보기", "잘 맞는 파트너와 협업하기|이것저것 다 잡지 않기", "가치관에 맞는 소비 고르기|남의 기대 때문에 쓰지 않기", "마음 맞는 사람과 시간 보내기|기울어진 관계 돌아보기"],
+[7, "전차", "The Chariot", "◈", "전진,승리,의지", "방향 상실,폭주,좌절", "힘차게 나아갈 때예요. 목표를 분명히 하면 장애물도 넘을 수 있어요.", "속도보다 방향이 중요해요. 잠깐 멈춰서 목적지를 다시 확인해 보세요.", "힘차게 앞으로 나아가는 기세", "방향 없이 달리는 조급함", 5, 2, "은회색", "목표 하나 정해 밀어붙이기|무작정 달리기 전에 방향 확인하기", "적극적으로 다가가기|감정 폭주 조심하기", "경쟁에서 앞서 나가기|무리한 일정 조정하기", "목표 저축 시작하기|홧김 지출 멈추기", "내 입장 분명히 말하기|기싸움 내려놓기"],
+[8, "힘", "Strength", "♌", "인내,부드러운 힘,용기", "자신감 부족,짜증,감정 폭발", "부드러움이 가장 강한 힘이에요. 조급해하지 않으면 결국 잘 풀려요.", "많이 지쳐서 마음이 날카로워졌어요. 스스로에게 조금 더 너그러워져 보세요.", "부드럽게 버티는 힘", "지쳐서 날카로워진 마음", 4, 2, "주황색", "한 번 더 참고 웃기|쌓인 감정 안전하게 풀기", "상대의 약한 면 감싸 주기|서운함이 터지기 전에 말하기", "끈기 있게 버티기|작은 성공으로 자신감 되찾기", "꾸준한 저축 이어 가기|스트레스성 소비 조심하기", "부드럽게 설득하기|날 선 말 삼키기"],
+[9, "은둔자", "The Hermit", "✶", "성찰,혼자만의 시간,지혜", "고립,외로움,회피", "잠시 혼자만의 시간이 필요해요. 조용히 돌아보면 길이 보여요.", "혼자 있는 시간이 너무 길어졌어요. 믿는 사람에게 살짝 손 내밀어 보세요.", "혼자 돌아보는 깊은 성찰", "스스로 쌓은 외로운 벽", 3, 2, "회색", "혼자 산책하기|안부 연락 하나 먼저 하기", "내가 원하는 관계 정리해 보기|마음에 벽 쌓지 않기", "깊이 파고드는 공부하기|혼자 다 해결하려 하지 않기", "지출 내역 조용히 점검하기|혼자 고민 말고 상담받기", "관계 다이어트하기|고립되지 않게 안부 묻기"],
+[10, "운명의 수레바퀴", "Wheel of Fortune", "☸", "전환점,행운,흐름", "불운,정체,통제 밖의 일", "흐름이 바뀌는 행운의 시기예요. 찾아온 기회를 반갑게 맞이하세요.", "잠시 흐름이 막힌 것처럼 느껴져도 바퀴는 다시 돌아요. 조급해하지 마세요.", "흐름을 바꾸는 행운", "잠시 멈춘 운의 바퀴", 5, 2, "보라색", "우연히 온 기회 잡기|안 풀리는 일에 집착하지 않기", "뜻밖의 인연에 마음 열기|타이밍 탓하며 포기하지 않기", "변화의 흐름에 올라타기|통제 못 할 일은 내려놓기", "기회가 오면 빠르게 판단하기|운에 기대는 베팅 피하기", "오랜만의 연락 반기기|꼬인 일은 시간에 맡기기"],
+[11, "정의", "Justice", "⚖", "공정,균형,책임", "불공정,핑계,편파", "뿌린 대로 거두는 시기예요. 정직하게 판단하면 공정한 결과가 찾아와요.", "억울한 마음이 들 수 있어요. 감정보다 사실을 차분히 정리해 보세요.", "뿌린 대로 거두는 공정함", "억울함과 기울어진 균형", 4, 2, "흰색", "공정하게 판단하기|핑계 대신 인정하기", "주고받는 균형 맞추기|한쪽만 참는 관계 점검하기", "계약과 서류 꼼꼼히 보기|책임 떠넘기지 않기", "수입과 지출 균형 맞추기|빌려준 돈 정리하기", "양쪽 이야기 다 듣기|편 가르기 하지 않기"],
+[12, "매달린 사람", "The Hanged Man", "▽", "멈춤,관점 전환,기다림", "헛된 기다림,지체,고집", "잠시 멈추는 것도 앞으로 가는 방법이에요. 다른 각도에서 보면 새 답이 보여요.", "기다림이 길어져 지칠 수 있어요. 이제는 작은 행동으로 흐름을 바꿔 보세요.", "멈춤 속에서 얻는 새로운 시선", "끝없이 길어진 기다림", 3, 2, "하늘색", "서두르지 않고 지켜보기|막힌 일에 새 방법 써 보기", "상대 입장에서 생각해 보기|희망 고문 끝내기", "보류하고 관점 바꿔 보기|의미 없는 대기 끝내기", "지금은 지켜보기|손해 보는 고집 버리기", "한발 물러서 양보하기|일방적인 희생 그만하기"],
+[13, "죽음", "Death", "☠", "끝과 시작,변화,정리", "변화 거부,미련,정체", "이 카드는 실제 죽음이 아니라 변화를 뜻해요. 하나가 끝나야 새것이 시작되니, 놓아 주는 용기를 내 보세요.", "끝났다는 걸 알면서도 붙잡고 있어요. 정리하고 나면 마음이 훨씬 가벼워질 거예요.", "끝과 함께 오는 새 출발", "놓지 못한 미련", 3, 2, "검은색", "안 쓰는 물건 하나 버리기|미련 정리하기", "끝난 관계 확실히 정리하기|지난 연애와 비교 그만하기", "낡은 방식 과감히 바꾸기|변화 미루지 않기", "불필요한 구독 해지하기|손절 타이밍 놓치지 않기", "소모적인 관계 정리하기|지난 일 곱씹지 않기"],
+[14, "절제", "Temperance", "◐", "조화,균형,회복", "과함,조급함,불균형", "몸과 마음이 균형을 되찾는 시기예요. 천천히, 꾸준히가 정답이에요.", "무언가가 너무 넘치거나 부족해요. 생활의 리듬을 한 번 점검해 보세요.", "천천히 되찾는 균형", "넘치거나 모자란 생활의 리듬", 4, 3, "청록색", "물 많이 마시고 일찍 자기|과한 것 하나 줄이기", "서로 속도 맞추기|감정 기복 다스리기", "협업으로 시너지 내기|무리한 야근 줄이기", "꾸준히 나눠 모으기|한 번에 몰아 쓰지 않기", "중재자 역할 해 보기|극단적인 말 피하기"],
+[15, "악마", "The Devil", "♑", "유혹,집착,속박", "해방,끊어 냄,자각", "달콤하지만 나를 묶는 것이 있어요. 무엇에 끌려다니는지 알아차리는 것부터 시작해요.", "나를 묶던 것에서 벗어날 힘이 생기고 있어요. 작은 결심이 자유를 가져와요.", "벗어나기 어려운 유혹", "묶여 있던 사슬을 푸는 힘", 2, 4, "갈색", "휴대폰 내려놓는 시간 갖기|나쁜 습관 하나 끊기", "집착과 사랑 구분하기|나를 힘들게 하는 관계에서 벗어나기", "돈만 보고 하는 일 점검하기|끌려다니던 일에 선 긋기", "충동 결제 조심하기|빚과 할부 정리 시작하기", "휘둘리는 관계 알아차리기|싫은 건 싫다고 말하기"],
+[16, "탑", "The Tower", "ϟ", "급변,깨달음,무너짐", "피한 위기,두려움,늦춰진 변화", "예상치 못한 변화가 올 수 있어요. 흔들려도 더 단단한 기반을 다질 기회예요.", "큰 고비는 살짝 비껴가고 있어요. 그래도 미뤄 둔 문제는 지금 손보는 게 좋아요.", "예상치 못한 큰 변화", "미뤄 둔 채 남아 있는 불씨", 1, 3, "다홍색", "돌발 상황에 침착하기|미뤄 둔 문제 지금 손보기", "숨겨진 진실 마주하기|터지기 전에 대화하기", "플랜 B 준비하기|위험 신호 무시하지 않기", "비상금 확인하기|불안한 투자 정리하기", "갈등 피하지 않고 마주하기|쌓인 문제 미루지 않기"],
+[17, "별", "The Star", "★", "희망,치유,영감", "실망,자신감 상실,막연함", "희망이 다시 반짝이는 때예요. 지친 마음이 천천히 회복되고 있어요.", "희망이 잠깐 흐려졌을 뿐 사라진 게 아니에요. 작은 목표부터 다시 세워 보세요.", "다시 반짝이는 희망", "잠시 흐려진 희망", 5, 3, "연파랑", "좋아하는 일로 충전하기|작은 목표 하나 세우기", "진심 어린 응원 건네기|이상형 환상 내려놓기", "새 아이디어 기록하기|막연한 꿈을 계획으로 바꾸기", "장기 목표 세우기|막연한 대박 기대 버리기", "고마운 사람에게 안부 묻기|비교하며 기죽지 않기"],
+[18, "달", "The Moon", "☽", "불안,착각,무의식", "혼란 해소,진실 드러남,안정", "아직 모든 게 분명하지 않아요. 불안에 휩쓸리기보다 차분히 사실을 확인하세요.", "안개가 걷히고 있어요. 헷갈리던 일의 진실이 조금씩 보이기 시작해요.", "안개 같은 불안", "서서히 걷히는 안개", 2, 4, "연보라", "확인 안 된 소문 믿지 않기|헷갈리던 일 정리하기", "혼자 오해하지 말고 물어보기|드러난 마음 솔직히 받아들이기", "불분명한 지시 다시 확인하기|드러난 문제 바로 정리하기", "애매한 계약 피하기|숨은 지출 찾아내기", "추측으로 판단하지 않기|오해 풀기"],
+[19, "태양", "The Sun", "☉", "성공,기쁨,활력", "잠깐의 그늘,과신,늦어진 기쁨", "밝고 따뜻한 기운이 가득해요. 마음껏 웃고 즐겨도 좋은 날이에요.", "햇살이 잠시 구름에 가려졌을 뿐이에요. 기쁨은 조금 늦게 도착할 뿐이에요.", "환하게 빛나는 기쁨", "구름에 잠깐 가린 햇살", 5, 3, "금색", "햇볕 쬐며 걷기|자만하지 않기", "밝게 마음 표현하기|기대치 조금 낮추기", "성과 당당히 알리기|결과 과신하지 않기", "좋은 흐름 즐기기|들뜬 지출 조심하기", "모임에서 분위기 띄우기|자랑은 적당히 하기"],
+[20, "심판", "Judgement", "✺", "부활,결단,새로운 부름", "자책,후회,미룸", "다시 일어설 때가 왔어요. 지난 경험이 새로운 출발의 밑거름이 돼요.", "스스로를 너무 엄하게 판단하고 있어요. 지난 일은 배움으로 남기고 앞을 보세요.", "다시 일어서는 결단", "스스로를 묶은 후회", 4, 2, "살구색", "미뤄 둔 결정 내리기|자책 멈추기", "다시 시작할 용기 내기|지난 연애 후회 그만하기", "다시 도전하기|실수는 확인만 하고 넘어가기", "재정 상태 재정비하기|지난 손해 곱씹지 않기", "연락 끊긴 사람과 화해하기|남의 평가에 매달리지 않기"],
+[21, "세계", "The World", "◎", "완성,성취,마무리", "미완성,마지막 한 걸음,지연", "하나의 여정이 멋지게 마무리돼요. 스스로를 마음껏 칭찬해 주세요.", "거의 다 왔어요. 마지막 조각만 채우면 완성이에요.", "멋진 마무리와 성취", "마지막 한 조각이 남은 미완성", 5, 3, "남보라", "끝낸 일 축하하기|못 끝낸 일 마무리하기", "관계의 다음 단계 생각하기|미적지근한 상태 정리하기", "프로젝트 마무리하고 공유하기|마감 앞 마지막 점검하기", "목표 달성 확인하기|미뤄 둔 정산 끝내기", "함께한 사람들에게 감사 전하기|끝맺음 확실히 하기"]
+];
+const ROM=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+const CATS=[["today","오늘의 운세","오늘의 포인트"],["love","연애","연애 포인트"],["work","일·학업","일·학업 포인트"],["money","금전","금전 포인트"],["people","인간관계","관계 포인트"]];
+const CARDS=D.map(a=>({n:a[0],ko:a[1],en:a[2],sym:a[3],kw:[a[4].split(","),a[5].split(",")],msg:[a[6],a[7]],story:[a[8],a[9]],sc:[a[10],a[11]],color:a[12],pt:{today:a[13].split("|"),love:a[14].split("|"),work:a[15].split("|"),money:a[16].split("|"),people:a[17].split("|")}}));
+// 분야별 운의 결 [좋음, 보통, 낮음]
+const CATLINE={
+ today:["하는 일마다 손발이 잘 맞는 날이에요. 미뤄 둔 일을 처리하기 좋아요.","평범하지만 소소한 기쁨이 숨어 있는 날이에요. 작은 일에 감사하면 운이 더 붙어요.","기운이 조금 가라앉은 날이에요. 중요한 결정은 하루쯤 미뤄도 괜찮아요."],
+ love:["마음이 닿을 가능성이 큰 시기예요. 표현할수록 관계가 깊어져요.","관계가 천천히 무르익는 중이에요. 조급해하지 않으면 자연스럽게 가까워져요.","서로의 마음이 잠시 엇갈릴 수 있어요. 작은 오해는 그때그때 풀어 주세요."],
+ work:["노력한 만큼 인정받는 흐름이에요. 새로운 도전을 시작해도 좋아요.","꾸준함이 가장 큰 무기가 되는 시기예요. 기본을 다지면 기회가 찾아와요.","계획대로 풀리지 않는 일이 생길 수 있어요. 일정에 여유를 두세요."],
+ money:["돈의 흐름이 좋아지는 시기예요. 작은 기회도 놓치지 마세요.","들어오는 만큼 나가는 시기예요. 지출을 한 번 정리하면 여유가 생겨요.","예상 못 한 지출이 생길 수 있어요. 큰 결제나 투자는 한 번 더 살펴보세요."],
+ people:["좋은 사람들이 곁에 모이는 시기예요. 먼저 건넨 한마디가 소중한 인연이 돼요.","관계가 무난하게 흘러가요. 가까운 사람에게 안부를 전해 보세요.","사소한 말이 오해를 부를 수 있어요. 한 번 더 생각하고 말해 주세요."]};
+const COMBO=[
+ [[16,17],"「탑」과 「별」","무너진 자리에서 희망이 떠오르는 조합이에요. 지금의 흔들림은 더 나은 시작을 위한 과정이에요."],
+ [[13,20],"「죽음」과 「심판」","완전히 끝내고 새롭게 태어나는 조합이에요. 과감한 정리가 큰 반전을 불러와요."],
+ [[6,19],"「연인」과 「태양」","관계운이 가장 밝게 빛나는 조합이에요. 마음을 표현하기 딱 좋은 때예요."],
+ [[0,21],"「바보」와 「세계」","한 바퀴를 돌아 새 여정이 시작되는 조합이에요. 끝이 곧 시작이에요."],
+ [[1,7],"「마법사」와 「전차」","실행력과 추진력이 만난 강한 조합이에요. 마음먹으면 빠르게 이뤄져요."],
+ [[2,18],"「여사제」와 「달」","직감이 유난히 예민해지는 조합이에요. 말보다 느낌을 믿어 보세요."],
+ [[3,4],"「여황제」와 「황제」","따뜻함과 단단함이 균형을 이루는 조합이에요. 안정적인 결실이 기대돼요."],
+ [[10,19],"「운명의 수레바퀴」와 「태양」","행운의 문이 활짝 열리는 조합이에요. 기회가 오면 망설이지 마세요."],
+ [[6,15],"「연인」과 「악마」","끌림이 강하지만 집착으로 번지기 쉬운 조합이에요. 마음의 균형을 지켜 주세요."],
+ [[9,12],"「은둔자」와 「매달린 사람」","잠시 멈춰 나를 돌아보라는 신호가 겹쳤어요. 지금은 쉼이 곧 답이에요."],
+ [[17,19],"「별」과 「태양」","희망이 현실로 바뀌는 조합이에요. 오래 품은 바람이 이뤄질 수 있어요."],
+ [[8,14],"「힘」과 「절제」","흔들리지 않는 마음의 힘이 커지는 조합이에요. 차분함이 가장 큰 무기예요."],
+ [[11,20],"「정의」와 「심판」","그동안의 노력이 제대로 평가받는 조합이에요. 정직하게 쌓은 것이 빛을 봐요."],
+ [[16,13],"「탑」과 「죽음」","큰 변화가 한꺼번에 몰려오는 조합이에요. 붙잡기보다 흐름에 맡길 때 길이 열려요."]];
+// 카드별 주의할 점 [정방향, 역방향]
+const WARN=[
+["들뜬 마음에 중요한 확인을 건너뛰기 쉬워요. 계약서나 일정은 꼭 두 번 보세요.","충동적인 결정이 후회로 남을 수 있어요. 오늘 내린 결정은 하루 뒤에 다시 보세요."],
+["자신감이 넘쳐 말이 앞설 수 있어요. 지킬 수 있는 약속만 하세요.","달콤한 말로 다가오는 사람이나 제안을 조심하세요. 확인되지 않은 정보에 돈과 시간을 쓰지 마세요."],
+["혼자 짐작만 하다 타이밍을 놓칠 수 있어요. 필요한 말은 제때 하세요.","감정을 너무 눌러 두면 엉뚱한 곳에서 터질 수 있어요. 들은 비밀이 새어 나가지 않게 말조심하세요."],
+["기분이 좋을 때 씀씀이가 커지기 쉬워요. 과식과 과소비를 조심하세요.","남을 챙기다 내 일정이 무너질 수 있어요. 거절해야 할 부탁은 거절하세요."],
+["원칙을 지키다 사람 마음을 놓칠 수 있어요. 말투가 딱딱해지지 않게 조심하세요.","내 방식만 고집하면 갈등이 커져요. 윗사람이나 권위적인 사람과 부딪히지 않게 조심하세요."],
+["남의 기준에 맞추느라 내 생각을 잃을 수 있어요. 무조건 따르기 전에 한 번 따져 보세요.","규칙을 가볍게 여기다 곤란해질 수 있어요. 지켜야 할 절차는 꼭 지키세요."],
+["감정에 취해 현실적인 조건을 못 볼 수 있어요. 큰 약속은 서두르지 마세요.","애매한 관계나 삼각관계에 휘말리지 않게 조심하세요. 우유부단함이 신뢰를 깎아요."],
+["속도를 내다 주변 사람을 놓칠 수 있어요. 이동할 때 안전에도 신경 쓰세요.","조급함이 실수를 부르는 때예요. 서두르다 빠뜨린 것이 없는지 확인하세요."],
+["무조건 참기만 하면 마음의 병이 돼요. 버틸 것과 말할 것을 구분하세요.","피곤할 때 나온 말 한마디가 관계를 망칠 수 있어요. 컨디션 관리에 신경 쓰세요."],
+["혼자만의 시간이 길어지면 기회를 놓칠 수 있어요. 중요한 연락은 미루지 마세요.","고립감이 판단을 흐릴 수 있어요. 혼자 결론 내리지 말고 믿는 사람과 상의하세요."],
+["운만 믿고 준비를 소홀히 하면 기회가 그냥 지나가요. 들뜬 베팅은 피하세요.","예상 밖의 일정 변경이나 지연이 생길 수 있어요. 일정에 여유를 두세요."],
+["옳고 그름만 따지다 사람을 잃을 수 있어요. 서류와 계약은 꼼꼼히 확인하세요.","억울한 오해를 받을 수 있어요. 중요한 일은 기록과 근거를 남겨 두세요."],
+["기다림이 길어지면 지칠 수 있어요. 언제까지 기다릴지 기한을 정하세요.","결과 없는 일에 시간과 돈을 계속 쏟고 있지 않은지 점검하세요."],
+["끝내야 할 일을 미루면 손해가 커져요. 다만 감정에 휩쓸려 갑자기 끊어 내지는 마세요.","변화를 피하다 더 불리한 상황에 몰릴 수 있어요. 미련 때문에 손해를 키우지 마세요."],
+["무난함만 좇다 결단할 때를 놓칠 수 있어요. 미룰 일과 정할 일을 구분하세요.","수면, 식사, 음주 같은 생활 습관이 흐트러지기 쉬워요. 무리한 일정을 조심하세요."],
+["쇼핑, 야식, 휴대폰처럼 쉽게 빠지는 것에 끌려다니기 쉬운 때예요. 쉬운 돈벌이 제안은 의심하세요.","끊었다고 방심하면 다시 돌아가기 쉬워요. 유혹이 다시 찾아오는 순간을 조심하세요."],
+["갑작스러운 일이 생길 수 있어요. 자료 백업, 비상금처럼 대비할 수 있는 건 미리 해 두세요.","문제를 덮어 두면 나중에 더 크게 터져요. 불안한 신호를 무시하지 마세요."],
+["희망에 기대 현실 점검을 빼먹을 수 있어요. 계획을 숫자로 확인하세요.","남과 비교하며 의욕을 잃기 쉬워요. SNS 보는 시간을 줄이세요."],
+["거짓말이나 오해가 생기기 쉬운 때예요. 확인 안 된 말과 애매한 계약은 피하세요.","숨겨졌던 사실이 드러나며 마음이 불편할 수 있어요. 감정적으로 반응하기 전에 사실부터 정리하세요."],
+["잘될 때 자랑이 지나치면 시기를 살 수 있어요. 들뜬 마음에 큰돈 쓰지 않게 조심하세요.","기대가 크면 실망도 커요. 결과나 약속이 미뤄질 수 있으니 마음의 여유를 두세요."],
+["결단을 미루면 같은 고민이 반복돼요. 지난 일을 다시 꺼낼 때는 말투를 조심하세요.","지난 실수를 자책하다 지금 기회를 놓칠 수 있어요. 남의 평가에 흔들리지 마세요."],
+["마무리 단계에서 방심하면 마지막에 실수가 나와요. 끝까지 확인하세요.","마지막 단계에서 일이 늘어지거나 지연될 수 있어요. 마감은 넉넉히 잡으세요."]];
+const TIMES=["아침 7~9시","오전 10~12시","점심 12~2시","오후 3~5시","저녁 6~8시","밤 9~11시"];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+// 받침에 따라 조사 고르기
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;if(c<0||c>11171)return w+b;const f=c%28;if(a==="으로")return w+(f===0||f===8?"로":"으로");return w+(f?a:b)};
+const st={cat:"today",n:1,rev:true,q:"",deck:[],chosen:[],draws:0};
+try{const s=JSON.parse(localStorage.getItem("moonTarot")||"{}");if(s.cat)st.cat=s.cat;if(s.n)st.n=s.n}catch(e){}
+const save=()=>{try{localStorage.setItem("moonTarot",JSON.stringify({cat:st.cat,n:st.n}))}catch(e){}};
+
+// 그림 파일이 있으면 사용 (cards/00.webp ~ 21.webp, cards/back.webp)
+let useImg=false,backImg=false;
+const pr=new Image();pr.onload=()=>{useImg=true;$("#imgnote").hidden=true;if(!$("#result").hidden){drawSlots(true);renderRead()}};pr.src="cards/00.webp";
+const bk=new Image();bk.onload=()=>{backImg=true;document.documentElement.style.setProperty("--backimg","url(cards/back.webp)");document.querySelectorAll(".back").forEach(b=>b.classList.add("img"))};bk.src="cards/back.webp";
+
+const catInfo=()=>CATS.find(c=>c[0]===st.cat);
+function setPressed(sel,attr,val){document.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===String(val))))}
+$("#cats").innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="false">${c[1]}</button>`).join("");
+const sync=()=>{setPressed("#cats .chip","cat",st.cat);setPressed("#spreads .chip","n",st.n)};
+sync();
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){st.cat=b.dataset.cat;sync();save()}});
+$("#spreads").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){st.n=+b.dataset.n;sync();save()}});
+$("#q").addEventListener("input",e=>{$("#qn").textContent=e.target.value.length});
+
+function shuffle(){
+  st.q=$("#q").value.trim();st.rev=$("#rev").checked;st.chosen=[];
+  const idx=CARDS.map((c,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  st.deck=idx.map(i=>({i,r:st.rev&&Math.random()<1/3}));
+  const fan=$("#fan");fan.classList.remove("mix");void fan.offsetWidth;fan.classList.add("mix");
+  $("#deck").innerHTML=st.deck.map((d,k)=>`<button class="card back${backImg?" img":""}" data-k="${k}" style="animation-delay:${k*25}ms" aria-label="${k+1}번째 카드">☾</button>`).join("");
+  $("#redo").hidden=st.draws++===0;
+  $("#pickinfo").textContent=`0 / ${st.n}장`;
+  $("#result").hidden=true;$("#pick").hidden=false;
+  $("#pick").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#shuffle").addEventListener("click",shuffle);
+$("#deck").addEventListener("click",e=>{
+  const b=e.target.closest("[data-k]");if(!b||st.chosen.length>=st.n)return;
+  b.classList.add("on");st.chosen.push(st.deck[+b.dataset.k]);
+  $("#pickinfo").textContent=`${st.chosen.length} / ${st.n}장`;
+  if(st.chosen.length===st.n)setTimeout(showResult,450);
+});
+
+const POS=()=>st.n===1?["나의 카드"]:["과거","현재","미래"];
+function face(c,r){
+  const inner=useImg?`<img src="cards/${pad(c.n)}.webp" alt="${c.ko}">`:`<div class="art"><span class="rn">${ROM[c.n]}</span><span class="gl">${c.sym}︎</span><span class="en">${c.en}</span></div>`;
+  return `<div class="card face${r?" rv":""}">${inner}</div>`;
+}
+function drawSlots(open){
+  $("#slots").innerHTML=st.chosen.map((d,k)=>{const c=CARDS[d.i];return `<div class="slot"><div class="pos">${POS()[k]}</div><div class="flip${open?" open":""}"><div class="inner"><div class="card back${backImg?" img":""}">☾</div>${face(c,d.r)}</div></div><h3>${c.ko}</h3><span class="dir${d.r?" r":""}">${d.r?"역방향":"정방향"}</span></div>`}).join("");
+}
+function showResult(){
+  $("#pick").hidden=true;$("#result").hidden=false;$("#imgnote").hidden=useImg;
+  drawSlots(false);
+  $("#read").classList.remove("show");$("#acts").classList.remove("show");
+  renderRead();
+  $("#result").scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll("#slots .flip").forEach((f,k)=>setTimeout(()=>f.classList.add("open"),500+k*450));
+  setTimeout(()=>{$("#read").classList.add("show");$("#acts").classList.add("show");animateScore()},700+st.n*450);
+}
+
+// 종합 운세 계산
+function build(){
+  const ci=catInfo(),ch=st.chosen.map(d=>({c:CARDS[d.i],r:d.r?1:0}));
+  const scs=ch.map(x=>x.c.sc[x.r]);
+  const avg=scs.reduce((a,b)=>a+b,0)/scs.length;
+  const nums=ch.map(x=>x.c.n),sum=nums.reduce((a,b)=>a+b,0);
+  let score=Math.round(avg*18+8+(sum%5));score=Math.max(18,Math.min(98,score));
+  const weather=score>=85?["맑음","구름 한 점 없이 환한 기운이에요."]:score>=70?["구름 조금","대체로 밝고 가끔 쉬어 가는 기운이에요."]:score>=55?["흐린 뒤 갬","처음엔 답답해도 점점 풀려 가는 기운이에요."]:["소나기 주의","잠깐 비가 내리지만 곧 그치는 기운이에요."];
+  const tier=avg>=4?0:avg>=3?1:2;
+  const flow=[];
+  let hidden=null,combos=[];
+  if(ch.length===1){
+    const x=ch[0];
+    flow.push(`지금 당신 곁에는 ${jo(x.c.story[x.r],"이","가")} 함께하고 있어요. ${x.c.msg[x.r]}`);
+  }else{
+    const [p,c,f]=ch;
+    flow.push(`지나온 시간에는 ${jo(p.c.story[p.r],"이","가")} 있었어요. 그 흐름 위에서 지금은 ${jo(c.c.story[c.r],"이","가")} 당신을 이끌고 있고, 앞으로는 ${jo(f.c.story[f.r],"으로")} 이어질 가능성이 커요.`);
+    const d=scs[2]-scs[0];
+    flow.push(d>=2?"운이 점점 열리는 상승 흐름이에요. 지금의 노력이 머지않아 보답으로 돌아와요.":d<=-2?"기운이 조금씩 가라앉는 흐름이라, 무리하게 밀어붙이기보다 지킬 것을 지키는 게 좋아요.":avg>=4?"처음부터 끝까지 밝은 기운이 고르게 이어지는 흐름이에요.":avg>=3?"큰 굴곡 없이 차분하게 흘러가는 흐름이에요. 꾸준함이 답이에요.":"잔잔한 흐름이 한동안 이어져요. 서두르지 않는 것이 가장 좋은 선택이에요.");
+    let h=sum;while(h>21)h=String(h).split("").reduce((a,b)=>a+ +b,0);
+    hidden={c:CARDS[h],sum};
+    combos=COMBO.filter(k=>k[0].every(n=>nums.includes(n)));
+  }
+  const key=ch[ch.length-1];
+  const lucky=[["행운의 색",(hidden?hidden.c:key.c).color],["행운의 숫자",String(hidden?hidden.c.n||22:key.c.n||22)],["행운의 시간",TIMES[sum%6]]];
+  let lo=ch[0];ch.forEach(x=>{if(x.c.sc[x.r]<=lo.c.sc[lo.r])lo=x});
+  const caution=[WARN[lo.c.n][lo.r]];
+  if(!(lo===key&&lo.r))caution.push(`이럴 때일수록 ‘${lo.c.pt[st.cat][1]}’, 이것만은 꼭 챙기세요.`);
+  return {caution,cautionCard:lo,ci,ch,score,weather,cat:CATLINE[st.cat][tier],flow,hidden,combos,lucky,advice:key.c.pt[st.cat][key.r]};
+}
+function renderRead(){
+  const R=build(),ci=R.ci;
+  const hid=R.hidden?`<div class="hid"><div class="mini">${face(R.hidden.c,0)}</div><div><h5>숨은 카드 · ${R.hidden.c.ko}</h5><p>뽑은 카드의 숫자를 모두 더하면 ${R.hidden.sum}${R.hidden.sum>21?`, 다시 줄이면 ${R.hidden.c.n}`:""}. 이번 흐름 뒤에 숨은 카드는 「${R.hidden.c.ko}」예요. 이번 일의 진짜 열쇠는 ${jo(R.hidden.c.story[0],"이에요","예요")}.</p></div></div>`:"";
+  const combo=R.combos.map(k=>`<div class="combo"><h5>특별한 조합 · ${k[1]}</h5><p>${k[2]}</p></div>`).join("");
+  $("#read").innerHTML=
+   `<div class="sum">
+     <div class="sumtop">
+       <div><div class="lab2">${ci[1]} 운세 날씨</div><div class="wx">${R.weather[0]}</div><p class="wxs">${R.weather[1]}</p></div>
+       <div class="score"><b id="scoreNum" data-v="${R.score}">0</b><span>점</span></div>
+     </div>
+     <div class="bar"><i id="scoreBar" style="--w:${R.score}%"></i></div>
+     ${st.q?`<p class="qline">나의 고민 · ${esc(st.q)}</p>`:""}
+     <h4>흐름 읽기</h4>${R.flow.map(t=>`<p>${t}</p>`).join("")}
+     <h4>${ci[1]} 운</h4><p>${R.cat}</p>
+     ${hid}${combo}
+     <div class="warn"><h5>조심할 것${R.ch.length>1?` · ${R.cautionCard.c.ko} 카드의 경고`:""}</h5>${R.caution.map(t=>`<p>${t}</p>`).join("")}</div>
+     <div class="lucky">${R.lucky.map(l=>`<div><span>${l[0]}</span><b>${l[1]}</b></div>`).join("")}</div>
+     <p class="adv">지금 가장 필요한 한 가지 · <b>${R.advice}</b></p>
+   </div>
+   <h4 class="dt">카드별 해석</h4>`+
+   R.ch.map((x,k)=>`<div class="block"><h5>${POS()[k]} · ${x.c.ko} (${x.r?"역방향":"정방향"})</h5><div class="kw">${x.c.kw[x.r].map(w=>`<span>${w}</span>`).join("")}</div><p>${x.c.msg[x.r]}</p><p class="pt">${ci[2]} · <b>${x.c.pt[st.cat][x.r]}</b></p><p class="wn">주의 · ${WARN[x.c.n][x.r]}</p></div>`).join("");
+  st.last=R;
+}
+function animateScore(){
+  const el=$("#scoreNum");if(!el)return;const v=+el.dataset.v;
+  $("#scoreBar").classList.add("go");
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=v;return}
+  let t0=null;const step=t=>{t0??=t;const p=Math.min(1,(t-t0)/1200);el.textContent=Math.round(v*p);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+$("#copy").addEventListener("click",async e=>{
+  const R=st.last;if(!R)return;
+  const txt=[`[달빛 타로 · ${R.ci[1]}]`,st.q?`고민: ${st.q}`:"",`운세 날씨: ${R.weather[0]} (${R.score}점)`,...R.flow,R.cat,R.hidden?`숨은 카드: ${R.hidden.c.ko}`:"",...R.combos.map(k=>`특별한 조합(${k[1]}): ${k[2]}`),`조심할 것: ${R.caution.join(" ")}`,R.lucky.map(l=>`${l[0]} ${l[1]}`).join(" · "),`지금 필요한 한 가지: ${R.advice}`,...R.ch.map((x,k)=>`\n${POS()[k]} - ${x.c.ko} (${x.r?"역방향":"정방향"})\n${x.c.msg[x.r]}`)].filter(Boolean).join("\n");
+  try{await navigator.clipboard.writeText(txt);e.target.textContent="복사했어요"}catch(err){e.target.textContent="복사가 막혀 있어요"}
+  setTimeout(()=>e.target.textContent="해석 복사",1600);
+});
+$("#again").addEventListener("click",()=>{$("#result").hidden=true;$("#pick").hidden=true;$("#setup").scrollIntoView({behavior:"smooth"})});
+}
+</script>
+</body>
+</html>
