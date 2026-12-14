@@ -217,6 +217,7 @@ body{font-size:16px}
     <img id="shareImg" alt="운세 결과 이미지" hidden>
     <div class="acts">
       <button class="go" id="doShare">공유하기</button>
+      <button class="ghost" id="doLink" hidden>사이트 주소 보내기</button>
       <button class="ghost" id="doSave">이미지 저장</button>
       <button class="ghost" id="mclose">닫기</button>
     </div>
@@ -505,7 +506,7 @@ $("#shareBtn").addEventListener("click",async()=>{
   const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
   shareFile=new File([blob],"moonlight-tarot.png",{type:"image/png"});
   if(shareUrl)URL.revokeObjectURL(shareUrl);shareUrl=URL.createObjectURL(blob);
-  $("#shareImg").src=shareUrl;$("#shareImg").hidden=false;$("#mload").hidden=true;
+  $("#shareImg").src=shareUrl;$("#shareImg").hidden=false;$("#mload").hidden=true;$("#doLink").hidden=true;
   const canFiles=!!(navigator.canShare&&navigator.canShare({files:[shareFile]}));
   const ua=navigator.userAgent,inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua);
   shareMode=canFiles?"file":(navigator.share&&!inApp?"link":"none");
@@ -521,8 +522,15 @@ $("#doShare").addEventListener("click",async()=>{
   if(!shareFile)return;
   const link=location.href.split("#")[0];
   const text=`달빛 타로에서 내 운세를 뽑아 봤어요. 나도 뽑아 보기: ${link}`;
-  try{await navigator.share(shareMode==="file"?{files:[shareFile],title:"달빛 타로",text}:{title:"달빛 타로",text,url:link})}
-  catch(e){if(e.name!=="AbortError")$("#mmsg").textContent="공유가 막혀 있어요. 이미지를 저장해서 보내 주세요."}
+  let copied=false;try{navigator.clipboard.writeText(text).then(()=>{copied=true}).catch(()=>{})}catch(e){}
+  try{
+    await navigator.share(shareMode==="file"?{files:[shareFile],title:"달빛 타로",text}:{title:"달빛 타로",text,url:link});
+    if(shareMode==="file"){$("#doLink").hidden=false;$("#mmsg").textContent=copied?"사이트 주소도 복사해 두었어요. 채팅방에 붙여 넣거나 '사이트 주소 보내기'를 눌러 주세요.":"주소가 빠졌다면 '사이트 주소 보내기'를 눌러 이어서 보내 주세요."}
+  }catch(e){if(e.name!=="AbortError")$("#mmsg").textContent="공유가 막혀 있어요. 이미지를 저장해서 보내 주세요."}
+});
+$("#doLink").addEventListener("click",async()=>{
+  const link=location.href.split("#")[0];
+  try{await navigator.share({title:"달빛 타로",text:"나도 달빛 타로로 운세 뽑아 보기",url:link})}catch(e){}
 });
 $("#doSave").addEventListener("click",()=>{
   if(!shareUrl)return;const a=document.createElement("a");a.href=shareUrl;a.download="moonlight-tarot.png";document.body.appendChild(a);a.click();a.remove();
