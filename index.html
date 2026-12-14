@@ -106,8 +106,8 @@ textarea{width:100%;background:#1d0f22;border:1px solid var(--line);border-radiu
 </section>
 
 <style>
-.slots{display:flex;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap;margin-bottom:22px}
-.slot{width:clamp(130px,26vw,200px);text-align:center}
+.slots{display:flex;justify-content:center;gap:clamp(8px,3vw,28px);margin-bottom:22px}
+.slot{flex:0 1 200px;text-align:center}
 .slot .pos{font-size:15px;color:var(--dim);margin-bottom:8px}
 .flip{perspective:900px}
 .inner{position:relative;aspect-ratio:2/3;transition:transform .8s;transform-style:preserve-3d}
@@ -153,7 +153,7 @@ h5{margin:0 0 4px;font-size:17px;color:var(--gold)}
 .wn{font-size:15px;color:var(--rose)}
 .lucky{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .lucky div{background:#2a1630;border-radius:12px;padding:10px;text-align:center}
-.lucky span{display:block;font-size:13px;color:var(--dim)}
+.lucky span{display:block;font-size:12.5px;color:var(--dim);white-space:nowrap}
 .lucky b{font-size:18px;color:var(--ink)}
 .adv{margin-top:16px!important;padding-top:14px;border-top:1px dashed var(--line)}
 .adv b{color:var(--gold)}
@@ -164,6 +164,25 @@ h5{margin:0 0 4px;font-size:17px;color:var(--gold)}
 .block p{margin:6px 0}
 .pt{font-size:15px;color:var(--dim)}
 .pt b{color:var(--ink)}
+@media(max-width:600px){
+.panel{padding:16px 14px;margin:18px 0;border-radius:14px}
+.panel h2{font-size:21px}
+.deck{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.deck .card{border-width:1px;border-radius:6px}
+.deck .card:hover{transform:none}
+.slot h3{font-size:16px;margin-top:8px}
+.slot .pos{font-size:13px;margin-bottom:4px}
+.dir{font-size:11.5px;padding:1px 8px}
+.face,.back{border-radius:7px}
+.sum{padding:16px 14px;border-radius:14px}
+.hid{grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px}
+.mini .card{width:56px}
+.combo,.warn{padding:12px}
+.lucky{gap:6px}
+.lucky div{padding:8px 4px}
+.lucky b{font-size:16px}
+body{font-size:16px}
+}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .cd{opacity:0;transition:opacity .6s}
 .cd.show{opacity:1}
@@ -263,7 +282,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 // 받침에 따라 조사 고르기
-const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;if(c<0||c>11171)return w+b;const f=c%28;if(a==="으로")return w+(f===0||f===8?"로":"으로");return w+(f?a:b)};
+const jo=(w,a,b)=>{const t=w.replace(/[」'’"]+$/,"");const c=t.charCodeAt(t.length-1)-0xAC00;if(c<0||c>11171)return w+b;const f=c%28;if(a==="으로")return w+(f===0||f===8?"로":"으로");return w+(f?a:b)};
 const st={cat:"today",n:1,rev:true,q:"",deck:[],chosen:[],draws:0};
 try{const s=JSON.parse(localStorage.getItem("moonTarot")||"{}");if(s.cat)st.cat=s.cat;if(s.n)st.n=s.n}catch(e){}
 const save=()=>{try{localStorage.setItem("moonTarot",JSON.stringify({cat:st.cat,n:st.n}))}catch(e){}};
@@ -352,18 +371,18 @@ function build(){
 }
 function renderRead(){
   const R=build(),ci=R.ci;
-  const hid=R.hidden?`<div class="hid"><div class="mini">${face(R.hidden.c,0)}</div><div><h5>숨은 카드 · ${R.hidden.c.ko}</h5><p>뽑은 카드의 숫자를 모두 더하면 ${R.hidden.sum}${R.hidden.sum>21?`, 다시 줄이면 ${R.hidden.c.n}`:""}. 이번 흐름 뒤에 숨은 카드는 「${R.hidden.c.ko}」예요. 이번 일의 진짜 열쇠는 ${jo(R.hidden.c.story[0],"이에요","예요")}.</p></div></div>`:"";
+  const hid=R.hidden?`<div class="hid"><div class="mini">${face(R.hidden.c,0)}</div><div><h5>숨은 카드 · ${R.hidden.c.ko}</h5><p>뽑은 카드의 숫자를 모두 더하면 ${R.hidden.sum}${R.hidden.sum>21?`, 다시 줄이면 ${R.hidden.c.n}`:""}. 이번 흐름 뒤에 숨은 카드는 ${jo("「"+R.hidden.c.ko+"」","이에요","예요")}. 이번 일의 진짜 열쇠는 ${jo(R.hidden.c.story[0],"이에요","예요")}.</p></div></div>`:"";
   const combo=R.combos.map(k=>`<div class="combo"><h5>특별한 조합 · ${k[1]}</h5><p>${k[2]}</p></div>`).join("");
   $("#read").innerHTML=
    `<div class="sum">
      <div class="sumtop">
-       <div><div class="lab2">${ci[1]} 운세 날씨</div><div class="wx">${R.weather[0]}</div><p class="wxs">${R.weather[1]}</p></div>
+       <div><div class="lab2">${st.cat==="today"?"오늘의":ci[1]} 운세 날씨</div><div class="wx">${R.weather[0]}</div><p class="wxs">${R.weather[1]}</p></div>
        <div class="score"><b id="scoreNum" data-v="${R.score}">0</b><span>점</span></div>
      </div>
      <div class="bar"><i id="scoreBar" style="--w:${R.score}%"></i></div>
      ${st.q?`<p class="qline">나의 고민 · ${esc(st.q)}</p>`:""}
      <h4>흐름 읽기</h4>${R.flow.map(t=>`<p>${t}</p>`).join("")}
-     <h4>${ci[1]} 운</h4><p>${R.cat}</p>
+     <h4>${st.cat==="today"?"오늘의 총운":ci[1]+"운"}</h4><p>${R.cat}</p>
      ${hid}${combo}
      <div class="warn"><h5>조심할 것${R.ch.length>1?` · ${R.cautionCard.c.ko} 카드의 경고`:""}</h5>${R.caution.map(t=>`<p>${t}</p>`).join("")}</div>
      <div class="lucky">${R.lucky.map(l=>`<div><span>${l[0]}</span><b>${l[1]}</b></div>`).join("")}</div>
