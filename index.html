@@ -193,11 +193,33 @@ body{font-size:16px}
   <p class="note" id="imgnote">지금 보이는 카드 그림은 임시 그림이에요. cards 폴더에 그림을 넣으면 자동으로 바뀌어요.</p>
   <div class="read cd" id="read"></div>
   <div class="acts cd" id="acts">
-        <button class="ghost" id="copy">해석 복사</button>
-    <button class="go" id="again">처음부터 다시</button>
+        <button class="go" id="shareBtn">결과 이미지로 공유</button>
+    <button class="ghost" id="copy">해석 복사</button>
+    <button class="ghost" id="again">처음부터 다시</button>
   </div>
 </section>
 </main>
+<style>
+.modal{position:fixed;inset:0;background:#0b050dcc;display:grid;place-items:center;padding:16px;z-index:50}
+.mbox{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:16px;width:min(420px,100%);max-height:100%;overflow:auto;text-align:center}
+.mbox img{width:100%;max-height:62vh;object-fit:contain;border-radius:10px;display:block;margin:0 auto 12px;background:#1d0f22}
+.mbox .acts{justify-content:center;margin-top:8px}
+.mbox p{font-size:14px;color:var(--dim);margin:6px 0 0}
+.mload{padding:60px 0;color:var(--dim)}
+</style>
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <div class="mload" id="mload">이미지를 만들고 있어요…</div>
+    <img id="shareImg" alt="운세 결과 이미지" hidden>
+    <div class="acts">
+      <button class="go" id="doShare">공유하기</button>
+      <button class="ghost" id="doSave">이미지 저장</button>
+      <button class="ghost" id="mclose">닫기</button>
+    </div>
+    <p id="mmsg">공유하기를 누르면 카카오톡, 인스타그램 등을 고를 수 있어요. 이미지를 길게 눌러 저장할 수도 있어요.</p>
+  </div>
+</div>
+
 
 
 <script>
@@ -405,6 +427,98 @@ $("#copy").addEventListener("click",async e=>{
   setTimeout(()=>e.target.textContent="해석 복사",1600);
 });
 $("#again").addEventListener("click",()=>{$("#result").hidden=true;$("#pick").hidden=true;$("#setup").scrollIntoView({behavior:"smooth"})});
+// ===== 결과 이미지 만들기 =====
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function wrap(x,text,maxW){const words=String(text).split(" "),lines=[];let cur="";
+  for(const w of words){const t=cur?cur+" "+w:w;if(x.measureText(t).width<=maxW){cur=t;continue}
+    if(cur)lines.push(cur);cur="";
+    if(x.measureText(w).width>maxW){let part="";for(const ch of w){if(x.measureText(part+ch).width>maxW){lines.push(part);part=""}part+=ch}cur=part}else cur=w}
+  if(cur)lines.push(cur);return lines}
+function rr(x,X,Y,W,H,r){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H)}
+async function makeImage(){
+  const R=st.last;if(!R)return null;
+  try{await Promise.all(['700 40px "Gowun Batang"','400 40px "Gowun Batang"','700 40px Cinzel'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const KO='"Gowun Batang", serif',EN='Cinzel, "Gowun Batang", serif',GOLD="#e8c78b",INK="#f6ead9",DIM="#cbb5bf",ROSE="#ff9a86";
+  // 배경
+  const g=x.createRadialGradient(W*.7,H*.25,50,W*.5,H*.4,H*.8);g.addColorStop(0,"#43214a");g.addColorStop(1,"#170a1b");x.fillStyle=g;x.fillRect(0,0,W,H);
+  let seed=R.score*7+3;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<140;i++){x.fillStyle=`rgba(255,248,230,${.15+rnd()*.5})`;x.beginPath();x.arc(rnd()*W,rnd()*H,rnd()*2.2+.4,0,7);x.fill()}
+  x.strokeStyle=GOLD;x.lineWidth=3;rr(x,28,28,W-56,H-56,28);x.stroke();x.lineWidth=1;rr(x,42,42,W-84,H-84,20);x.stroke();
+  x.textAlign="center";x.textBaseline="alphabetic";
+  x.fillStyle=GOLD;x.font=`700 64px ${EN}`;x.fillText("MOONLIGHT TAROT",W/2,140);
+  const d=new Date(),ds=`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}`;
+  x.fillStyle=DIM;x.font=`400 32px ${KO}`;x.fillText(`${ds}  ·  ${R.ci[1]}`,W/2,196);
+  let y=196;
+  if(st.q){x.fillStyle=INK;x.font=`400 34px ${KO}`;wrap(x,`“${st.q}”`,880).slice(0,2).forEach(l=>{y+=50;x.fillText(l,W/2,y)})}
+  // 카드
+  y+=50;
+  const n=R.ch.length,cw=n===1?340:280,chh=cw*1.5,gap=44,x0=(W-(cw*n+gap*(n-1)))/2;
+  const imgs=await Promise.all(R.ch.map(c=>useImg?loadImg(`cards/${pad(c.c.n)}.webp`):null));
+  R.ch.forEach((c,k)=>{const cx=x0+k*(cw+gap);
+    x.save();x.shadowColor="#000a";x.shadowBlur=30;x.shadowOffsetY=12;
+    x.translate(cx+cw/2,y+chh/2);if(c.r)x.rotate(Math.PI);
+    if(imgs[k])x.drawImage(imgs[k],-cw/2,-chh/2,cw,chh);
+    else{x.fillStyle="#2c1433";rr(x,-cw/2,-chh/2,cw,chh,16);x.fill();x.shadowBlur=0;x.strokeStyle=GOLD;x.lineWidth=3;x.stroke();x.fillStyle=GOLD;x.font=`400 ${cw*.38}px serif`;x.textBaseline="middle";x.fillText(c.c.sym+"︎",0,0);x.font=`700 26px ${EN}`;x.fillText(ROM[c.c.n],0,-chh/2+40);x.textBaseline="alphabetic"}
+    x.restore();
+    x.fillStyle=DIM;x.font=`400 28px ${KO}`;x.fillText(n===1?"나의 카드":POS()[k],cx+cw/2,y+chh+46);
+    x.fillStyle=INK;x.font=`700 38px ${KO}`;x.fillText(c.c.ko+(c.r?" (역)":""),cx+cw/2,y+chh+94);
+  });
+  y+=chh+(n===1?140:126);
+  // 운세 날씨 패널
+  const px=80,pw=W-160;
+  x.fillStyle="#1d0f22cc";rr(x,px,y,pw,250,24);x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
+  x.textAlign="left";x.fillStyle=DIM;x.font=`400 30px ${KO}`;x.fillText(`${st.cat==="today"?"오늘의":R.ci[1]} 운세 날씨`,px+44,y+62);
+  x.fillStyle=GOLD;x.font=`700 76px ${KO}`;x.fillText(R.weather[0],px+44,y+152);
+  x.textAlign="right";x.font=`700 120px ${EN}`;x.fillText(String(R.score),px+pw-110,y+158);x.font=`400 36px ${KO}`;x.fillText("점",px+pw-44,y+156);
+  x.fillStyle="#3a2140";rr(x,px+44,y+192,pw-88,16,8);x.fill();
+  const bg=x.createLinearGradient(px+44,0,px+pw-44,0);bg.addColorStop(0,"#b98ad0");bg.addColorStop(1,GOLD);x.fillStyle=bg;rr(x,px+44,y+192,(pw-88)*R.score/100,16,8);x.fill();
+  y+=250+70;
+  // 총운
+  x.textAlign="left";x.fillStyle=INK;x.font=`400 36px ${KO}`;
+  wrap(x,R.cat,pw-20).slice(0,3).forEach(l=>{x.fillText(l,px+10,y);y+=54});
+  if(R.hidden){y+=24;x.fillStyle=GOLD;x.font=`700 32px ${KO}`;x.fillText(`숨은 카드  ·  ${R.hidden.c.ko}`,px+10,y);x.fillStyle=DIM;x.font=`400 30px ${KO}`;wrap(x,`진짜 열쇠는 ${R.hidden.c.story[0]}`,pw-20).slice(0,st.q?0:1).forEach(l=>{y+=48;x.fillText(l,px+10,y)});y+=st.q?60:86}
+  else y+=30;
+  // 조언·주의
+  x.fillStyle=DIM;x.font=`400 28px ${KO}`;x.fillText("지금 가장 필요한 한 가지",px+10,y);y+=58;
+  x.fillStyle=GOLD;x.font=`700 46px ${KO}`;wrap(x,R.advice,pw-20).slice(0,2).forEach(l=>{x.fillText(l,px+10,y);y+=62});
+  y+=14;x.fillStyle=ROSE;x.font=`700 28px ${KO}`;x.fillText("조심할 것",px+10,y);y+=48;
+  x.font=`400 31px ${KO}`;x.fillStyle=INK;const first=R.caution[0].split(/(?<=요\.)\s/)[0];
+  wrap(x,first,pw-20).slice(0,y>H-420?1:2).forEach(l=>{x.fillText(l,px+10,y);y+=48});
+  // 행운
+  const ly=H-300,bw=(pw-40)/3;
+  R.lucky.forEach((l,k)=>{const bx=px+k*(bw+20);x.fillStyle="#2a1630";rr(x,bx,ly,bw,124,18);x.fill();x.textAlign="center";x.fillStyle=DIM;x.font=`400 26px ${KO}`;x.fillText(l[0],bx+bw/2,ly+48);x.fillStyle=INK;x.font=`700 36px ${KO}`;x.fillText(l[1],bx+bw/2,ly+100)});
+  // 바닥글
+  x.textAlign="center";x.fillStyle=GOLD;x.font=`400 28px ${KO}`;
+  const host=/^https?:/.test(location.protocol)&&location.host&&!/claude|localhost|usercontent/.test(location.host)?location.host:"달빛 타로";
+  x.fillText(`나도 뽑아 보기  ·  ${host}`,W/2,H-78);
+  return cv;
+}
+let shareFile=null,shareUrl="";
+$("#shareBtn").addEventListener("click",async()=>{
+  $("#modal").hidden=false;$("#mload").hidden=false;$("#shareImg").hidden=true;
+  const cv=await makeImage();if(!cv)return;
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  shareFile=new File([blob],"moonlight-tarot.png",{type:"image/png"});
+  if(shareUrl)URL.revokeObjectURL(shareUrl);shareUrl=URL.createObjectURL(blob);
+  $("#shareImg").src=shareUrl;$("#shareImg").hidden=false;$("#mload").hidden=true;
+  const canFiles=!!(navigator.canShare&&navigator.canShare({files:[shareFile]}));
+  $("#doShare").hidden=!canFiles;
+  $("#mmsg").textContent=canFiles?"공유하기를 누르면 카카오톡, 인스타그램 등을 고를 수 있어요. 이미지를 길게 눌러 저장할 수도 있어요.":"이 기기에서는 바로 공유가 안 돼요. 이미지를 저장한 뒤 카카오톡에서 보내 주세요.";
+});
+$("#doShare").addEventListener("click",async()=>{
+  if(!shareFile)return;
+  const link=location.href.split("#")[0];
+  try{await navigator.share({files:[shareFile],title:"달빛 타로",text:`달빛 타로에서 내 운세를 뽑아 봤어요. 나도 뽑아 보기: ${link}`})}
+  catch(e){if(e.name!=="AbortError")$("#mmsg").textContent="공유가 막혀 있어요. 이미지를 저장해서 보내 주세요."}
+});
+$("#doSave").addEventListener("click",()=>{
+  if(!shareUrl)return;const a=document.createElement("a");a.href=shareUrl;a.download="moonlight-tarot.png";document.body.appendChild(a);a.click();a.remove();
+  $("#mmsg").textContent="저장이 안 되면 이미지를 길게 눌러 저장해 주세요.";
+});
+$("#mclose").addEventListener("click",()=>{$("#modal").hidden=true});
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")$("#modal").hidden=true});
+
 }
 </script>
 </body>
