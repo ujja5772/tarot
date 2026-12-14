@@ -67,6 +67,8 @@ button{cursor:pointer}
 .lab{display:block;font-size:15px;color:var(--dim);margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:#1d0f22;border-radius:999px;padding:9px 16px;min-height:44px}
+.chip.sp{display:flex;flex-direction:column;align-items:flex-start;border-radius:14px;padding:10px 16px;text-align:left}
+.chip.sp small{font-size:13px;font-weight:400;opacity:.8}
 .chip[aria-pressed=true]{background:var(--gold);color:#2a1630;border-color:var(--gold);font-weight:700}
 textarea{width:100%;background:#1d0f22;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;resize:vertical;min-height:70px}
 .check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--dim)}
@@ -80,14 +82,14 @@ textarea{width:100%;background:#1d0f22;border:1px solid var(--line);border-radiu
 <section class="panel" id="setup">
   <h2>무엇이 궁금한가요?</h2>
   <div class="row"><span class="lab">분야</span><div class="chips" id="cats"></div></div>
-  <div class="row"><span class="lab">카드 장수</span>
+  <div class="row"><span class="lab">보는 방법</span>
     <div class="chips" id="spreads">
-      <button class="chip" data-n="1" aria-pressed="true">한 장 · 오늘의 메시지</button>
-      <button class="chip" data-n="3" aria-pressed="false">세 장 · 과거 / 현재 / 미래</button>
+      <button class="chip sp" data-n="1" aria-pressed="true"><b>한 장 · 간단하게</b><small>지금 나에게 필요한 메시지 하나</small></button>
+      <button class="chip sp" data-n="3" aria-pressed="false"><b>세 장 · 흐름까지 자세히</b><small>과거 → 현재 → 미래로 읽기</small></button>
     </div>
   </div>
   <div class="row"><label class="lab" for="q">나의 고민 (선택)</label>
-    <textarea id="q" maxlength="80" placeholder="예: 이번 달에 이직을 준비해도 될까?"></textarea>
+    <textarea id="q" maxlength="80" placeholder="예: 내년 봄에 이사해도 될까?"></textarea>
     <div class="cnt"><span id="qn">0</span>/80</div>
   </div>
   <div class="row"><label class="check"><input type="checkbox" id="rev" checked> 역방향 카드도 나오게 하기</label></div>
@@ -151,6 +153,10 @@ h5{margin:0 0 4px;font-size:17px;color:var(--gold)}
 .hid p,.combo p{font-size:15.5px}
 .combo{margin-top:12px;padding:14px;border-radius:12px;background:#2a1630;border-left:3px solid var(--rose)}
 .combo h5{color:var(--rose)}
+.topic{margin:4px 0 6px;padding:16px;border-radius:12px;background:#2a1630;border:1px solid var(--line)}
+.verdict{font-size:20px;margin:4px 0 8px}.verdict b{color:var(--gold)}
+.tl{display:inline-block;font-size:13px;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:0 9px;margin-right:4px}
+.topic ul{margin:6px 0 0;padding-left:20px}.topic li{margin:3px 0;font-size:15.5px}
 .warn{margin-top:12px;padding:14px;border-radius:12px;background:#2a1630;border-left:3px solid var(--rose)}
 .warn h5{color:var(--rose)}
 .warn p{font-size:15.5px}
@@ -255,11 +261,11 @@ const D=[
 [21, "세계", "The World", "◎", "완성,성취,마무리", "미완성,마지막 한 걸음,지연", "하나의 여정이 멋지게 마무리돼요. 스스로를 마음껏 칭찬해 주세요.", "거의 다 왔어요. 마지막 조각만 채우면 완성이에요.", "멋진 마무리와 성취", "마지막 한 조각이 남은 미완성", 5, 3, "남보라", "끝낸 일 축하하기|못 끝낸 일 마무리하기", "관계의 다음 단계 생각하기|미적지근한 상태 정리하기", "프로젝트 마무리하고 공유하기|마감 앞 마지막 점검하기", "목표 달성 확인하기|미뤄 둔 정산 끝내기", "함께한 사람들에게 감사 전하기|끝맺음 확실히 하기"]
 ];
 const ROM=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
-const CATS=[["today","오늘의 운세","오늘의 포인트"],["love","연애","연애 포인트"],["work","일·학업","일·학업 포인트"],["money","금전","금전 포인트"],["people","인간관계","관계 포인트"]];
+const CATS=[["today","종합운","종합 포인트"],["love","연애","연애 포인트"],["work","일·학업","일·학업 포인트"],["money","금전","금전 포인트"],["people","인간관계","관계 포인트"]];
 const CARDS=D.map(a=>({n:a[0],ko:a[1],en:a[2],sym:a[3],kw:[a[4].split(","),a[5].split(",")],msg:[a[6],a[7]],story:[a[8],a[9]],sc:[a[10],a[11]],color:a[12],pt:{today:a[13].split("|"),love:a[14].split("|"),work:a[15].split("|"),money:a[16].split("|"),people:a[17].split("|")}}));
 // 분야별 운의 결 [좋음, 보통, 낮음]
 const CATLINE={
- today:["하는 일마다 손발이 잘 맞는 날이에요. 미뤄 둔 일을 처리하기 좋아요.","평범하지만 소소한 기쁨이 숨어 있는 날이에요. 작은 일에 감사하면 운이 더 붙어요.","기운이 조금 가라앉은 날이에요. 중요한 결정은 하루쯤 미뤄도 괜찮아요."],
+ today:["하는 일마다 손발이 잘 맞는 시기예요. 미뤄 둔 일을 처리하기 좋아요.","평범하지만 소소한 기쁨이 숨어 있는 시기예요. 작은 일에 감사하면 운이 더 붙어요.","기운이 조금 가라앉은 시기예요. 중요한 결정은 조금 미뤄도 괜찮아요."],
  love:["마음이 닿을 가능성이 큰 시기예요. 표현할수록 관계가 깊어져요.","관계가 천천히 무르익는 중이에요. 조급해하지 않으면 자연스럽게 가까워져요.","서로의 마음이 잠시 엇갈릴 수 있어요. 작은 오해는 그때그때 풀어 주세요."],
  work:["노력한 만큼 인정받는 흐름이에요. 새로운 도전을 시작해도 좋아요.","꾸준함이 가장 큰 무기가 되는 시기예요. 기본을 다지면 기회가 찾아와요.","계획대로 풀리지 않는 일이 생길 수 있어요. 일정에 여유를 두세요."],
  money:["돈의 흐름이 좋아지는 시기예요. 작은 기회도 놓치지 마세요.","들어오는 만큼 나가는 시기예요. 지출을 한 번 정리하면 여유가 생겨요.","예상 못 한 지출이 생길 수 있어요. 큰 결제나 투자는 한 번 더 살펴보세요."],
@@ -303,6 +309,22 @@ const WARN=[
 ["잘될 때 자랑이 지나치면 시기를 살 수 있어요. 들뜬 마음에 큰돈 쓰지 않게 조심하세요.","기대가 크면 실망도 커요. 결과나 약속이 미뤄질 수 있으니 마음의 여유를 두세요."],
 ["결단을 미루면 같은 고민이 반복돼요. 지난 일을 다시 꺼낼 때는 말투를 조심하세요.","지난 실수를 자책하다 지금 기회를 놓칠 수 있어요. 남의 평가에 흔들리지 마세요."],
 ["마무리 단계에서 방심하면 마지막에 실수가 나와요. 끝까지 확인하세요.","마지막 단계에서 일이 늘어지거나 지연될 수 있어요. 마감은 넉넉히 잡으세요."]];
+
+// ===== 고민 주제 풀이 (고민 글의 단어로 주제를 찾음) =====
+// [이름, 찾을 단어들, [좋음, 보통, 낮음], 현실 체크 3개]
+const TOPICS=[
+ ["이사·집",/이사|전세|월세|매매|아파트|청약|집값|집을|새 집|이주|동네|분양|내 집/,["새 보금자리로 옮기기 좋은 흐름이에요. 마음에 둔 곳이 있다면 적극적으로 알아봐도 좋아요.","움직일 수는 있지만 서두를 때는 아니에요. 두세 곳을 더 비교하면 더 나은 선택이 보여요.","지금 계약을 서두르면 아쉬움이 남을 수 있어요. 조건을 다시 따져 보고 시기를 조금 늦춰 보세요."],["대출 이자·관리비까지 합친 실제 한 달 비용 계산하기","출퇴근·등하원 길을 직접 걸어 보기","계약 전에 등기부등본과 보증금 안전 확인하기"]],
+ ["이직·직장",/이직|퇴사|취업|회사|면접|직장|승진|연봉|발령|전근|구직|입사/,["새로운 자리로 옮기거나 도전하기 좋은 흐름이에요. 준비해 둔 것이 빛을 봐요.","지금 자리에서 얻을 것과 새 자리에서 얻을 것을 저울질할 때예요. 결정은 정보를 더 모은 뒤에 해도 늦지 않아요.","감정적으로 그만두기엔 이른 때예요. 다음 자리를 확실히 정해 두고 움직이세요."],["연봉뿐 아니라 근무 시간·통근까지 비교하기","옮길 곳에 다니는 사람의 이야기 들어 보기","그만두기 전에 다음 일정과 생활비 계획 세우기"]],
+ ["시험·합격",/시험|합격|자격증|공부|수능|임용|토익|대학원|입시|불합격|면허/,["노력이 결과로 이어지는 흐름이에요. 지금의 리듬만 지키면 좋은 소식이 기대돼요.","합격선 근처에서 흔들리는 흐름이에요. 약한 부분 하나를 집중해서 메우면 결과가 달라져요.","지금 방식으로는 아쉬움이 남을 수 있어요. 공부 방법을 한 번 점검하고 무리한 계획은 줄이세요."],["남은 기간을 주 단위로 나눠 계획 세우기","틀린 문제만 모아 다시 보기","시험 전날은 새것 말고 복습만 하기"]],
+ ["연애·재회",/고백|썸|재회|헤어|전남친|전여친|전 애인|소개팅|짝사랑|연락해|연락할|좋아하는 사람|그 사람|애인/,["마음이 닿을 가능성이 큰 흐름이에요. 망설이던 말을 꺼내 보기 좋아요.","상대도 마음이 완전히 닫히진 않았어요. 다만 서두르면 부담이 될 수 있으니 가볍게 다가가세요.","지금은 상대의 마음보다 내 마음을 먼저 돌볼 때예요. 기다림이 길어진다면 놓아 주는 용기도 필요해요."],["보내기 전에 하룻밤 자고 다시 읽어 보기","상대의 말보다 행동을 보기","거절당해도 괜찮을 만큼만 마음 표현하기"]],
+ ["결혼",/결혼|상견례|프러포즈|청혼|웨딩|예비 신|배우자/,["함께하는 미래를 약속하기 좋은 흐름이에요. 서로의 마음이 잘 맞아요.","마음은 충분하지만 현실적인 조율이 더 필요해요. 돈과 생활 방식을 솔직하게 이야기해 보세요.","서두르면 작은 차이가 크게 느껴질 수 있어요. 시간을 두고 서로를 더 알아 가세요."],["돈 관리 방식 미리 이야기하기","양가 일정과 기대 차이 확인하기","결혼 후 하루 생활을 구체적으로 그려 보기"]],
+ ["재테크·투자",/주식|코인|투자|펀드|재테크|부동산 투자|매수|매도|ETF|적금|목돈|대출/,["돈의 흐름이 좋은 편이에요. 다만 좋을 때일수록 원칙을 지켜야 수익이 남아요.","크게 벌기보다 지키는 게 중요한 흐름이에요. 나눠서 천천히 들어가세요.","손실 위험이 커 보이는 때예요. 지금은 새로 들이기보다 현금을 지키는 쪽이 안전해요."],["잃어도 생활에 지장 없는 금액만 쓰기","남의 추천 말고 직접 확인하기","목표 수익과 손절 기준을 먼저 정하기"]],
+ ["창업·부업",/창업|사업|가게|부업|겸직|사이드|장사|매장|프리랜서|쇼핑몰/,["새 일을 벌이기 좋은 흐름이에요. 작게 시작해서 반응을 보세요.","가능성은 있지만 준비가 조금 더 필요해요. 작은 실험부터 해 보세요.","지금 크게 벌이면 부담이 커질 수 있어요. 계획을 더 다듬고 시기를 늦춰 보세요."],["처음 3개월 비용과 수입 계산하기","돈 들이기 전에 작게 시험해 보기","겸직이나 허가 같은 규정 먼저 확인하기"]],
+ ["관계 갈등",/싸웠|싸움|화해|갈등|서운|손절|사과|오해|동료|상사|시댁|친정|친구랑|친구와|뒷담/,["관계가 풀릴 실마리가 보여요. 먼저 건넨 한마디가 분위기를 바꿔요.","서로 할 말이 남아 있는 상태예요. 감정이 가라앉은 뒤에 차분히 이야기하세요.","지금 부딪히면 상처가 커질 수 있어요. 잠시 거리를 두고 나를 먼저 지키세요."],["하고 싶은 말을 한 문장으로 정리해 보기","문자 말고 얼굴 보고 이야기하기","내 잘못이 있다면 짧게 먼저 인정하기"]],
+ ["여행",/여행|휴가|해외|비행기|캠핑|호캉스|제주/,["떠나기 좋은 흐름이에요. 새로운 곳에서 좋은 기운을 얻어 와요.","즐거운 여행이 되겠지만 일정은 여유 있게 잡는 게 좋아요.","예상 못 한 변수가 생길 수 있어요. 일정과 예산을 넉넉히 잡으세요."],["취소·환불 규정 확인하기","하루에 한 곳은 비워 두기","예산의 10%는 비상금으로 남기기"]],
+ ["가족·육아",/아이|육아|아들|딸|유치원|어린이집|입학|부모님|엄마|아빠|가족/,["가족 사이에 따뜻한 기운이 도는 흐름이에요. 함께하는 시간이 큰 힘이 돼요.","서로 바빠 마음이 엇갈리기 쉬워요. 짧더라도 온전히 함께하는 시간을 만들어 보세요.","지쳐서 날카로워지기 쉬운 때예요. 혼자 다 하려 하지 말고 도움을 나누세요."],["하루 10분은 휴대폰 없이 대화하기","혼자 하던 일 하나를 나눠 맡기기","나를 위한 쉬는 시간도 일정에 넣기"]]];
+const findTopic=q=>q?TOPICS.find(t=>t[1].test(q))||null:null;
+const isYesNo=q=>/(할까|될까|해도|괜찮을까|맞을까|좋을까|갈까|살까|올까|될지|할지|가능할까|어떨까|\?)/.test(q||"");
 const TIMES=["아침 7~9시","오전 10~12시","점심 12~2시","오후 3~5시","저녁 6~8시","밤 9~11시"];
 
 const $=s=>document.querySelector(s);
@@ -394,7 +416,15 @@ function build(){
   let lo=ch[0];ch.forEach(x=>{if(x.c.sc[x.r]<=lo.c.sc[lo.r])lo=x});
   const caution=[WARN[lo.c.n][lo.r]];
   if(!(lo===key&&lo.r))caution.push(`이럴 때일수록 ‘${lo.c.pt[st.cat][1]}’, 이것만은 꼭 챙기세요.`);
-  return {caution,cautionCard:lo,ci,ch,score,weather,cat:CATLINE[st.cat][tier],flow,hidden,combos,lucky,advice:key.c.pt[st.cat][key.r]};
+  let topic=null;const tp=findTopic(st.q);
+  if(st.q){
+    const verdict=isYesNo(st.q)?(score>=80?"해 볼 만해요":score>=62?"조건을 갖추면 괜찮아요":"지금은 한 템포 쉬어 가요"):"";
+    let timing="";
+    if(ch.length===3){const d=scs[2]-scs[0];timing=d>=2?"지금은 준비하고, 결정은 조금 뒤에 하는 게 좋아요. 시간이 갈수록 운이 열려요.":d<=-2?"미룰수록 조건이 나빠질 수 있어요. 할 거라면 빨리, 아니라면 확실히 접는 게 좋아요.":"시기는 크게 상관없어요. 준비가 끝났을 때가 가장 좋은 때예요."}
+    else timing=tier===0?"마음이 움직일 때 바로 움직여도 좋아요.":tier===1?"서두르지 말고 한두 주 더 지켜본 뒤 정하세요.":"지금 당장보다 다음 달 이후를 노려 보세요.";
+    topic={name:tp?tp[0]:"",line:tp?tp[2][tier]:"",verdict,timing,checks:tp?tp[3]:[]};
+  }
+  return {topic,caution,cautionCard:lo,ci,ch,score,weather,cat:CATLINE[st.cat][tier],flow,hidden,combos,lucky,advice:key.c.pt[st.cat][key.r]};
 }
 function renderRead(){
   const R=build(),ci=R.ci;
@@ -403,13 +433,20 @@ function renderRead(){
   $("#read").innerHTML=
    `<div class="sum">
      <div class="sumtop">
-       <div><div class="lab2">${st.cat==="today"?"오늘의":ci[1]} 운세 날씨</div><div class="wx">${R.weather[0]}</div><p class="wxs">${R.weather[1]}</p></div>
+       <div><div class="lab2">${ci[1]==="종합운"?"종합":ci[1]} 운세 날씨</div><div class="wx">${R.weather[0]}</div><p class="wxs">${R.weather[1]}</p></div>
        <div class="score"><b id="scoreNum" data-v="${R.score}">0</b><span>점</span></div>
      </div>
      <div class="bar"><i id="scoreBar" style="--w:${R.score}%"></i></div>
      ${st.q?`<p class="qline">나의 고민 · ${esc(st.q)}</p>`:""}
+     ${R.topic?`<div class="topic">
+       <h5>고민 풀이${R.topic.name?` · ${R.topic.name}`:""}</h5>
+       ${R.topic.verdict?`<div class="verdict">카드의 대답 · <b>${R.topic.verdict}</b></div>`:""}
+       ${R.topic.line?`<p>${R.topic.line}</p>`:""}
+       <p><span class="tl">시기</span> ${R.topic.timing}</p>
+       ${R.topic.checks.length?`<div class="tl" style="margin-top:10px">현실 체크</div><ul>${R.topic.checks.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}
+     </div>`:""}
      <h4>흐름 읽기</h4>${R.flow.map(t=>`<p>${t}</p>`).join("")}
-     <h4>${st.cat==="today"?"오늘의 총운":ci[1]+"운"}</h4><p>${R.cat}</p>
+     <h4>${st.cat==="today"?"종합운":ci[1]+"운"}</h4><p>${R.cat}</p>
      ${hid}${combo}
      <div class="warn"><h5>조심할 것${R.ch.length>1?` · ${R.cautionCard.c.ko} 카드의 경고`:""}</h5>${R.caution.map(t=>`<p>${t}</p>`).join("")}</div>
      <div class="lucky">${R.lucky.map(l=>`<div><span>${l[0]}</span><b>${l[1]}</b></div>`).join("")}</div>
@@ -427,7 +464,7 @@ function animateScore(){
 }
 $("#copy").addEventListener("click",async e=>{
   const R=st.last;if(!R)return;
-  const txt=[`[달빛 타로 · ${R.ci[1]}]`,st.q?`고민: ${st.q}`:"",`운세 날씨: ${R.weather[0]} (${R.score}점)`,...R.flow,R.cat,R.hidden?`숨은 카드: ${R.hidden.c.ko}`:"",...R.combos.map(k=>`특별한 조합(${k[1]}): ${k[2]}`),`조심할 것: ${R.caution.join(" ")}`,R.lucky.map(l=>`${l[0]} ${l[1]}`).join(" · "),`지금 필요한 한 가지: ${R.advice}`,...R.ch.map((x,k)=>`\n${POS()[k]} - ${x.c.ko} (${x.r?"역방향":"정방향"})\n${x.c.msg[x.r]}`)].filter(Boolean).join("\n");
+  const txt=[`[달빛 타로 · ${R.ci[1]}]`,st.q?`고민: ${st.q}`:"",`운세 날씨: ${R.weather[0]} (${R.score}점)`,R.topic&&R.topic.verdict?`카드의 대답: ${R.topic.verdict}`:"",R.topic&&R.topic.line?R.topic.line:"",...R.flow,R.cat,R.hidden?`숨은 카드: ${R.hidden.c.ko}`:"",...R.combos.map(k=>`특별한 조합(${k[1]}): ${k[2]}`),`조심할 것: ${R.caution.join(" ")}`,R.lucky.map(l=>`${l[0]} ${l[1]}`).join(" · "),`지금 필요한 한 가지: ${R.advice}`,...R.ch.map((x,k)=>`\n${POS()[k]} - ${x.c.ko} (${x.r?"역방향":"정방향"})\n${x.c.msg[x.r]}`)].filter(Boolean).join("\n");
   try{await navigator.clipboard.writeText(txt);e.target.textContent="복사했어요"}catch(err){e.target.textContent="복사가 막혀 있어요"}
   setTimeout(()=>e.target.textContent="해석 복사",1600);
 });
@@ -455,7 +492,7 @@ async function makeImage(){
   const d=new Date(),ds=`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}`;
   x.fillStyle=DIM;x.font=`400 32px ${KO}`;x.fillText(`${ds}  ·  ${R.ci[1]}`,W/2,196);
   let y=196;
-  if(st.q){x.fillStyle=INK;x.font=`400 34px ${KO}`;wrap(x,`“${st.q}”`,880).slice(0,2).forEach(l=>{y+=50;x.fillText(l,W/2,y)})}
+  if(st.q){x.fillStyle=INK;x.font=`400 34px ${KO}`;wrap(x,`“${st.q}”`,880).slice(0,2).forEach(l=>{y+=50;x.fillText(l,W/2,y)});if(R.topic&&R.topic.verdict){y+=52;x.fillStyle=GOLD;x.font=`700 36px ${KO}`;x.fillText(`카드의 대답 · ${R.topic.verdict}`,W/2,y)}}
   // 카드
   y+=50;
   const n=R.ch.length,cw=n===1?340:280,chh=cw*1.5,gap=44,x0=(W-(cw*n+gap*(n-1)))/2;
@@ -473,7 +510,7 @@ async function makeImage(){
   // 운세 날씨 패널
   const px=80,pw=W-160;
   x.fillStyle="#1d0f22cc";rr(x,px,y,pw,250,24);x.fill();x.strokeStyle=GOLD;x.lineWidth=2;x.stroke();
-  x.textAlign="left";x.fillStyle=DIM;x.font=`400 30px ${KO}`;x.fillText(`${st.cat==="today"?"오늘의":R.ci[1]} 운세 날씨`,px+44,y+62);
+  x.textAlign="left";x.fillStyle=DIM;x.font=`400 30px ${KO}`;x.fillText(`${st.cat==="today"?"종합":R.ci[1]} 운세 날씨`,px+44,y+62);
   x.fillStyle=GOLD;x.font=`700 76px ${KO}`;x.fillText(R.weather[0],px+44,y+152);
   x.textAlign="right";x.font=`700 120px ${EN}`;x.fillText(String(R.score),px+pw-110,y+158);x.font=`400 36px ${KO}`;x.fillText("점",px+pw-44,y+156);
   x.fillStyle="#3a2140";rr(x,px+44,y+192,pw-88,16,8);x.fill();
@@ -481,7 +518,7 @@ async function makeImage(){
   y+=250+70;
   // 총운
   x.textAlign="left";x.fillStyle=INK;x.font=`400 36px ${KO}`;
-  wrap(x,R.cat,pw-20).slice(0,3).forEach(l=>{x.fillText(l,px+10,y);y+=54});
+  wrap(x,R.topic&&R.topic.line?R.topic.line:R.cat,pw-20).slice(0,3).forEach(l=>{x.fillText(l,px+10,y);y+=54});
   if(R.hidden){y+=24;x.fillStyle=GOLD;x.font=`700 32px ${KO}`;x.fillText(`숨은 카드  ·  ${R.hidden.c.ko}`,px+10,y);x.fillStyle=DIM;x.font=`400 30px ${KO}`;wrap(x,`진짜 열쇠는 ${R.hidden.c.story[0]}`,pw-20).slice(0,st.q?0:1).forEach(l=>{y+=48;x.fillText(l,px+10,y)});y+=st.q?60:86}
   else y+=30;
   // 조언·주의
